@@ -70,6 +70,8 @@
     .top-actions { display: flex; align-items: center; gap: 10px; }
     .connection-badge { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; padding: 7px 10px; border: 1px solid #dceee1; border-radius: 6px; background: #f1f9f3; color: #278b61; font-size: 10px; font-weight: 700; }
     .connection-badge .dot { width: 6px; height: 6px; }
+    .connection-badge.is-sim { border-color: #f0dfbe; background: #fdf7ea; color: #a86f24; }
+    .connection-badge.is-sim .dot { background: #d99432; box-shadow: none; animation: none; }
     .demo-tag { padding: 7px 8px; border: 1px solid #edf0ed; border-radius: 6px; color: #819087; font-family: var(--mono); font-size: 9px; letter-spacing: .04em; }
     .menu-button, .sidebar-close { display: none; border: 0; background: transparent; color: inherit; padding: 5px; }
     .mobile-title { display: none; color: var(--ink); font-family: var(--display); font-size: 13px; font-weight: 800; }
@@ -144,6 +146,8 @@
     .live-tag, .subtle-tag { display: inline-flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 5px; font-family: var(--mono); font-size: 8px; font-weight: 600; letter-spacing: .03em; white-space: nowrap; }
     .live-tag { color: #16895d; background: #edf8f0; }
     .live-tag .dot { width: 5px; height: 5px; }
+    .live-tag.is-sim { color: #a86f24; background: #fdf7ea; }
+    .live-tag.is-sim .dot { background: #d99432; box-shadow: none; animation: none; }
     .subtle-tag { color: #91a199; background: #f6f8f6; }
     .spool-body { display: grid; grid-template-columns: 155px minmax(0, 1fr); align-items: center; gap: 18px; min-height: 174px; padding: 8px 0 10px; }
     .spool-art { width: 155px; height: 145px; --filament-color: #8eb99d; }
@@ -313,6 +317,9 @@
     .load-button { display: inline-flex; align-items: center; gap: 4px; padding: 4px 0; border: 0; background: transparent; color: #2d9469; font-size: 10px; font-weight: 700; white-space: nowrap; }
     .load-button:hover:not(:disabled) { color: #116e4b; text-decoration: underline; text-underline-offset: 3px; }
     .load-button:disabled { color: #a7b8ad; }
+    .table-actions { display: inline-flex; align-items: center; gap: 12px; }
+    .delete-button { display: inline-flex; align-items: center; padding: 4px 0; border: 0; background: transparent; color: #b5665c; font-size: 10px; font-weight: 700; white-space: nowrap; }
+    .delete-button:hover:not(:disabled) { color: #9d3c30; text-decoration: underline; text-underline-offset: 3px; }
     .inventory-foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 13px 22px; border-top: 1px solid #f0f3f0; color: #a4b1a8; font-size: 9px; }
     .page-footer { display: flex; justify-content: space-between; gap: 12px; margin-top: 22px; color: #acb9b0; font-size: 9px; }
     .page-footer span:last-child { font-family: var(--mono); }
@@ -460,7 +467,7 @@
         <span class="mobile-title">Smart Spool Guardian</span>
         <div class="breadcrumbs"><span>WORKSPACE</span><span class="breadcrumb-separator">/</span><strong id="breadcrumbCurrent">Dashboard</strong></div>
       </div>
-      <div class="top-actions"><span class="connection-badge"><span class="dot live"></span>ESP32 Wi-Fi: Connected</span><span class="demo-tag">SIMULATED</span></div>
+      <div class="top-actions"><span id="hardwareModeBadge" class="connection-badge is-sim"><span id="hardwareModeDot" class="dot"></span><span id="hardwareModeText">SIMULATION MODE (NO HARDWARE)</span></span><span id="hardwareModeTag" class="demo-tag">SIMULATOR</span></div>
     </header>
 
     <main id="appMain" class="content">
@@ -470,7 +477,7 @@
       </div>
 
       <section id="simulator" class="simulator" aria-label="Live sensor simulator">
-        <div class="sim-intro"><span class="sim-icon"><svg class="icon"><use href="#i-chip"></use></svg></span><div><strong>Live sensor simulator</strong><small>ESP32 + HX711 &middot; demo feed</small></div></div>
+        <div class="sim-intro"><span class="sim-icon"><svg class="icon"><use href="#i-chip"></use></svg></span><div><strong>Live sensor simulator</strong><small id="simModeNote">ESP32 + HX711 &middot; demo feed</small></div></div>
         <div>
           <div class="range-top"><label for="sensorSlider">Raw load cell weight</label><output id="rawOutput" for="sensorSlider">1,075 <span>g</span></output></div>
           <input id="sensorSlider" class="range-input" type="range" min="150" max="1300" step="1" value="1075" aria-label="Raw load cell weight in grams">
@@ -483,7 +490,7 @@
         <div class="section-line"><h2>Spool overview</h2><span>LIVE DATA / STAND 01</span></div>
         <div class="dashboard-layout">
         <section class="panel live-panel" aria-labelledby="liveTitle">
-          <div class="panel-head"><div><h2 id="liveTitle" class="panel-title">Live spool status</h2><p class="panel-subtitle">Your filament, at a glance.</p></div><span class="live-tag"><span class="dot live"></span> LIVE READING</span></div>
+          <div class="panel-head"><div><h2 id="liveTitle" class="panel-title">Live spool status</h2><p class="panel-subtitle">Your filament, at a glance.</p></div><span id="liveStatusBadge" class="live-tag is-sim"><span id="liveStatusDot" class="dot"></span> <span id="liveStatusText">SIMULATION MODE (NO HARDWARE)</span></span></div>
           <div class="spool-body">
             <div id="spoolArt" class="spool-art" aria-hidden="true">
               <svg viewBox="0 0 180 160" xmlns="http://www.w3.org/2000/svg">
@@ -637,7 +644,7 @@
       <div class="modal-body">
         <label><span class="field-label">Spool name</span><input id="spoolNameInput" class="modal-input" type="text" maxlength="50" required></label>
         <label><span class="field-label">Brand / spool type</span><input id="spoolBrandInput" class="modal-input" type="text" maxlength="70" required></label>
-        <div class="modal-two"><label><span class="field-label">Filament material</span><select id="spoolMaterialInput" class="modal-input"><option value="PLA">PLA</option><option value="PETG">PETG</option><option value="ABS">ABS</option></select></label><label><span class="field-label">Filament color</span><input id="spoolColorInput" class="modal-color" type="color" value="#8eb99d"></label></div>
+        <div class="modal-two"><label><span class="field-label">Filament material</span><select id="spoolMaterialInput" class="modal-input"><option value="PLA">PLA</option><option value="PETG">PETG</option><option value="ABS">ABS</option><option value="TPU">TPU</option></select></label><label><span class="field-label">Filament color</span><input id="spoolColorInput" class="modal-color" type="color" value="#8eb99d"></label></div>
         <p id="dialogNote" class="modal-note">The current tare and remaining weight stay linked to this spool.</p>
       </div>
       <div class="modal-actions"><button id="cancelDialog" class="secondary-button" type="button">Cancel</button><button id="saveSpool" class="primary-button" type="submit">Save changes</button></div>
@@ -651,7 +658,8 @@
 
       const $ = (id) => document.getElementById(id);
       const storageKey = 'smart-spool-guardian-v1';
-      const densities = { PLA: 1.24, PETG: 1.27, ABS: 1.04 };
+      const apiBase = window.location.protocol === 'file:' ? '' : window.location.origin;
+      const densities = { PLA: 1.24, PETG: 1.27, ABS: 1.04, TPU: 1.21 };
       const massFormat = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 });
       const moneyFormat = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 2, maximumFractionDigits: 2 });
       const defaultFileMessage = 'Supports PrusaSlicer, OrcaSlicer and Cura. Your file stays on this device.';
@@ -688,6 +696,28 @@
       let fileRequest = 0;
       let modalMode = 'edit';
       let calculatedTare = null;
+      let backendOnline = false;
+      let hardwareMode = 'SIMULATION_MODE';
+      let liveRemainingLengthM = null;
+      let simPushTimer = null;
+      let lastSimInputAt = 0;
+      let hasSyncedSqliteSpools = false;
+
+      async function apiRequest(path, options = {}) {
+        if (!apiBase) return null;
+        try {
+          const response = await fetch(apiBase + path, options);
+          if (!response.ok) {
+            backendOnline = true;
+            return null;
+          }
+          backendOnline = true;
+          return await response.json();
+        } catch (error) {
+          backendOnline = false;
+          return null;
+        }
+      }
 
       function defaults() {
         return {
@@ -734,6 +764,14 @@
       let state = loadState();
       let print = { weight: 180, label: 'Medium print', source: 'DEMO TEST', quick: 180 };
 
+      function updateStorageNote() {
+        $('storageNote').textContent = backendOnline
+          ? 'Inventory is synced with SQLite backend.'
+          : storageAvailable
+            ? 'Inventory is saved locally in this browser.'
+            : 'Inventory is available for this session only.';
+      }
+
       function saveSoon() {
         clearTimeout(saveTimer);
         saveTimer = setTimeout(() => {
@@ -743,7 +781,7 @@
           } catch (error) {
             storageAvailable = false;
           }
-          $('storageNote').textContent = storageAvailable ? 'Inventory is saved locally in this browser.' : 'Inventory is available for this session only.';
+          updateStorageNote();
         }, 250);
       }
 
@@ -764,14 +802,37 @@
         Object.assign(item, state.active, { tare: state.tare, net: net() });
       }
 
+      function renderHardwareMode() {
+        const isLive = hardwareMode === 'LIVE_HARDWARE';
+        const label = isLive ? 'LIVE HARDWARE (ESP32)' : 'SIMULATION MODE (NO HARDWARE)';
+        $('hardwareModeBadge').classList.toggle('is-sim', !isLive);
+        $('hardwareModeDot').classList.toggle('live', isLive);
+        $('hardwareModeText').textContent = label;
+        $('hardwareModeTag').textContent = isLive ? 'ESP32 LIVE' : 'SIMULATOR';
+        $('liveStatusBadge').classList.toggle('is-sim', !isLive);
+        $('liveStatusDot').classList.toggle('live', isLive);
+        $('liveStatusText').textContent = label;
+        $('sensorSlider').disabled = isLive;
+        $('filterToggle').disabled = isLive;
+        $('simulator').classList.toggle('is-locked', isLive);
+        $('simModeNote').textContent = isLive
+          ? 'Live ESP32 feed active \u00b7 slider paused'
+          : 'ESP32 + HX711 \u00b7 demo feed';
+      }
+
       function renderSimulator() {
-        $('sensorSlider').value = state.raw;
-        $('sensorSlider').style.setProperty('--range-pct', ((state.raw - 150) / 1150 * 100) + '%');
-        $('sensorSlider').setAttribute('aria-valuetext', mass(state.raw) + ' grams raw');
-        $('rawOutput').firstChild.nodeValue = mass(state.raw) + ' ';
+        const sliderVal = Math.max(150, Math.min(1300, Math.round(state.raw)));
+        $('sensorSlider').value = sliderVal;
+        $('sensorSlider').style.setProperty('--range-pct', ((sliderVal - 150) / 1150 * 100) + '%');
+        $('sensorSlider').setAttribute('aria-valuetext', mass(Math.round(state.raw)) + ' grams raw');
+        $('rawOutput').firstChild.nodeValue = mass(Math.round(state.raw)) + ' ';
         $('filterToggle').checked = state.filterEnabled;
         $('filterState').textContent = state.filterEnabled ? 'Filter active' : 'Filter off';
-        $('grossNote').textContent = state.filterEnabled ? 'Filtered reading' : 'Raw reading';
+        $('grossNote').textContent = hardwareMode === 'LIVE_HARDWARE'
+          ? 'ESP32 + HX711 live feed'
+          : state.filterEnabled
+            ? 'Filtered reading'
+            : 'Raw reading';
       }
 
       function renderSpool() {
@@ -786,7 +847,10 @@
         $('tareWeight').textContent = mass(state.tare);
         $('netWeight').textContent = mass(remaining);
         $('remainingPercent').textContent = mass(rounded(percent, 1)) + '%';
-        $('remainingLength').textContent = '~' + mass(Math.round(remaining / gramsPerMeter(densities[state.active.material]))) + ' m remaining';
+        const lengthMeters = (hardwareMode === 'LIVE_HARDWARE' && Number.isFinite(liveRemainingLengthM))
+          ? Math.round(liveRemainingLengthM)
+          : Math.round(remaining / gramsPerMeter(densities[state.active.material] || 1.24));
+        $('remainingLength').textContent = '~' + mass(lengthMeters) + ' m remaining';
         $('progressFill').style.width = Math.min(100, Math.max(0, percent)) + '%';
         $('progressFill').className = 'progress-fill ' + (status === 'good' ? '' : status);
         $('progressTrack').setAttribute('aria-valuenow', String(Math.min(100, rounded(percent, 1))));
@@ -883,9 +947,10 @@
           ['printWeight', 'bufferWeight', 'totalRequired', 'printCost'].forEach((id) => { $(id).textContent = '--'; });
           return;
         }
-        const buffer = 10 + print.weight * 0.03;
-        const required = print.weight + buffer;
-        const safe = available + 1e-9 >= required;
+        const useBackendVerdict = print.backendVerdict && Math.abs(print.backendVerdict.net_available_g - available) < 0.01;
+        const buffer = useBackendVerdict ? print.backendVerdict.buffer_g : (10 + print.weight * 0.03);
+        const required = useBackendVerdict ? print.backendVerdict.total_required_g : (print.weight + buffer);
+        const safe = useBackendVerdict ? (print.backendVerdict.status === 'SAFE') : (available + 1e-9 >= required);
         verdict.classList.remove('is-empty');
         verdict.classList.toggle('is-danger', !safe);
         $('verdictIcon').setAttribute('href', safe ? '#i-check' : '#i-alert');
@@ -915,6 +980,14 @@
         const body = $('inventoryBody');
         body.replaceChildren();
         $('inventoryCount').textContent = state.inventory.length + (state.inventory.length === 1 ? ' SPOOL' : ' SPOOLS');
+        if (!state.inventory.length) {
+          const emptyRow = document.createElement('tr');
+          const emptyCell = makeElement('td', '', 'No saved spools in SQLite inventory yet. Calibrate or add a spool to save it.');
+          emptyCell.colSpan = 7;
+          emptyRow.append(emptyCell);
+          body.append(emptyRow);
+          return;
+        }
         state.inventory.forEach((spool) => {
           const isActive = spool.id === state.active.id;
           const status = statusFor(spool.net);
@@ -946,12 +1019,18 @@
           const statusCell = document.createElement('td');
           statusCell.append(makeElement('span', 'status-badge ' + (status === 'good' ? '' : status), statusLabel(status)));
           const actionCell = document.createElement('td');
+          const actionWrap = makeElement('div', 'table-actions');
           const button = makeElement('button', 'load-button', isActive ? 'On stand' : 'Load on stand');
           button.type = 'button';
           button.disabled = isActive;
           button.setAttribute('aria-label', isActive ? spool.name + ' is on the stand' : 'Load ' + spool.name + ' on stand');
           button.addEventListener('click', () => loadSpool(spool.id));
-          actionCell.append(button);
+          const deleteButton = makeElement('button', 'delete-button', 'Delete');
+          deleteButton.type = 'button';
+          deleteButton.setAttribute('aria-label', 'Delete ' + spool.name);
+          deleteButton.addEventListener('click', () => deleteSpoolById(spool.id));
+          actionWrap.append(button, deleteButton);
+          actionCell.append(actionWrap);
           row.append(nameCell, brandCell, materialCell, tareCell, netCell, statusCell, actionCell);
           body.append(row);
         });
@@ -1015,11 +1094,158 @@
         toastTimer = setTimeout(() => { $('toast').hidden = true; }, 3500);
       }
 
-      function applyTare(value, message, brand) {
-        state.tare = rounded(value, 1);
+      function mapBackendSpool(row) {
+        const existing = state.inventory.find((item) => item.id === row.spool_id);
+        const defaultMatch = defaults().inventory.find((item) => item.id === row.spool_id);
+        return {
+          id: row.spool_id,
+          name: existing?.name || defaultMatch?.name || row.brand,
+          brand: row.brand,
+          material: row.material || 'PLA',
+          color: existing?.color || defaultMatch?.color || '#8eb99d',
+          tare: Number(row.tare_weight_g),
+          net: Number(row.net_filament_g),
+          gross: Number(row.current_gross_g),
+          tier_method: row.tier_method || 'Tier 1 Auto-Tare',
+        };
+      }
+
+      async function loadSpoolsFromBackend(forceSync = false) {
+        const data = await apiRequest('/api/spools');
+        if (!data || !Array.isArray(data.spools)) return false;
+        if (data.spools.length > 0 || forceSync || hasSyncedSqliteSpools) {
+          hasSyncedSqliteSpools = true;
+          state.inventory = data.spools.map(mapBackendSpool);
+          const activeMatch = state.inventory.find((item) => item.id === state.active.id);
+          if (activeMatch) {
+            state.active = {
+              id: activeMatch.id,
+              name: activeMatch.name,
+              brand: activeMatch.brand,
+              material: activeMatch.material,
+              color: activeMatch.color,
+            };
+          }
+          renderInventory();
+          saveSoon();
+        }
+        return true;
+      }
+
+      async function persistSpoolToBackend(tierMethod = 'Tier 1 Auto-Tare') {
+        const payload = {
+          spool_id: state.active.id,
+          brand: state.active.brand,
+          material: state.active.material,
+          tare_weight_g: state.tare,
+          current_gross_g: Math.max(0, rounded(state.gross, 2)),
+          tier_method: tierMethod,
+        };
+        const saved = await apiRequest('/api/spools', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        if (saved) {
+          await loadSpoolsFromBackend(true);
+        }
+      }
+
+      async function activateSpoolOnBackend(spool) {
+        await apiRequest('/api/active-spool', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            spool_id: spool.id,
+            tare_weight_g: spool.tare,
+            material: spool.material,
+            brand: spool.brand,
+          }),
+        });
+      }
+
+      async function deleteSpoolById(spoolId) {
+        const target = state.inventory.find((item) => item.id === spoolId);
+        if (!target) return;
+        const result = await apiRequest('/api/spools/' + encodeURIComponent(spoolId), {
+          method: 'DELETE',
+        });
+        if (result && result.deleted) {
+          await loadSpoolsFromBackend(true);
+        } else if (!backendOnline) {
+          state.inventory = state.inventory.filter((item) => item.id !== spoolId);
+        } else {
+          // Demo item not yet persisted to SQLite: remove from current table view cleanly.
+          state.inventory = state.inventory.filter((item) => item.id !== spoolId);
+        }
+        if (state.active.id === spoolId && state.inventory.length) {
+          const next = state.inventory[0];
+          state.active = { id: next.id, name: next.name, brand: next.brand, material: next.material, color: next.color };
+          state.tare = next.tare;
+          activateSpoolOnBackend(next);
+        }
+        refresh(true);
+        showToast(target.name + ' removed from inventory.');
+      }
+
+      function pushSimulatedWeightSoon(weightG) {
+        clearTimeout(simPushTimer);
+        simPushTimer = setTimeout(() => {
+          if (hardwareMode !== 'SIMULATION_MODE') return;
+          apiRequest('/api/simulate/weight', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ weight_g: weightG }),
+          });
+        }, 90);
+      }
+
+      async function verifyWithBackend(options) {
+        if (!apiBase) return null;
+        try {
+          let response;
+          if (options.file) {
+            const formData = new FormData();
+            formData.append('file', options.file);
+            formData.append('material', state.active.material);
+            formData.append('net_available_g', String(net()));
+            response = await fetch(apiBase + '/api/verify-gcode', {
+              method: 'POST',
+              body: formData,
+            });
+          } else {
+            response = await fetch(apiBase + '/api/verify-gcode', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                gcode_content: options.gcodeContent || null,
+                print_weight_g: options.printWeightG ?? null,
+                net_available_g: net(),
+                material: state.active.material,
+              }),
+            });
+          }
+          if (!response.ok) {
+            backendOnline = true;
+            return null;
+          }
+          backendOnline = true;
+          return await response.json();
+        } catch (error) {
+          backendOnline = false;
+          return null;
+        }
+      }
+
+      function applyTare(value, message, brand, tierMethod = 'Tier 1 Auto-Tare') {
+        state.tare = rounded(value, 2);
         if (brand) state.active.brand = brand;
+        if (!state.inventory.some((item) => item.id === state.active.id)) {
+          state.inventory.push({ ...state.active, tare: state.tare, net: net() });
+        }
         refresh(true);
         showToast(message);
+        persistSpoolToBackend(tierMethod);
       }
 
       function loadSpool(id) {
@@ -1031,11 +1257,15 @@
         state.tare = spool.tare;
         const desiredGross = spool.tare + spool.net;
         const isLimited = desiredGross < 150 || desiredGross > 1300;
-        state.raw = Math.max(150, Math.min(1300, Math.round(desiredGross)));
-        state.gross = state.raw;
-        $('geoDensity').value = densities[spool.material].toFixed(2);
+        if (hardwareMode === 'SIMULATION_MODE') {
+          state.raw = Math.max(150, Math.min(1300, Math.round(desiredGross)));
+          state.gross = state.raw;
+          pushSimulatedWeightSoon(state.raw);
+        }
+        $('geoDensity').value = (densities[spool.material] || 1.24).toFixed(2);
         refresh(true);
-        showToast(spool.name + ' is now on the stand.' + (isLimited ? ' Sensor reading is limited to the simulator range.' : ''));
+        activateSpoolOnBackend(spool);
+        showToast(spool.name + ' is now on the stand.' + (isLimited && hardwareMode === 'SIMULATION_MODE' ? ' Sensor reading is limited to the simulator range.' : ''));
       }
 
       function selectTab(name, focus = false) {
@@ -1095,13 +1325,20 @@
         try {
           const text = await file.text();
           if (request !== fileRequest) return;
-          const parsed = parseGcode(text);
-          if (!parsed) {
+          const localParsed = parseGcode(text);
+          const backendVerdict = await verifyWithBackend({ file, gcodeContent: text });
+          if (request !== fileRequest) return;
+          if (!backendVerdict && !localParsed) {
             setFileFeedback('No supported filament usage found in ' + file.name + '. Export with PrusaSlicer, OrcaSlicer, or Cura metadata.', 'error');
             return;
           }
-          print = { weight: parsed.weight, label: file.name, source: parsed.slicer, quick: null };
-          setFileFeedback('Loaded: ' + file.name + '. ' + parsed.detail, 'success');
+          const weight = backendVerdict ? backendVerdict.print_weight_g : localParsed.weight;
+          const source = localParsed ? localParsed.slicer : 'BACKEND VERIFIER';
+          const detail = backendVerdict
+            ? (localParsed ? localParsed.detail + ' Verified via FastAPI buffer.' : 'Parsed and verified via FastAPI backend.')
+            : localParsed.detail;
+          print = { weight, label: file.name, source, quick: null, backendVerdict };
+          setFileFeedback('Loaded: ' + file.name + '. ' + detail, 'success');
           renderVerdict();
         } catch (error) {
           if (request !== fileRequest) return;
@@ -1125,7 +1362,13 @@
         $('spoolNameInput').focus();
       }
 
-      $('sensorSlider').addEventListener('input', (event) => updateRaw(Number(event.target.value)));
+      $('sensorSlider').addEventListener('input', (event) => {
+        if (hardwareMode === 'LIVE_HARDWARE') return;
+        const value = Number(event.target.value);
+        lastSimInputAt = Date.now();
+        updateRaw(value);
+        pushSimulatedWeightSoon(value);
+      });
       $('filterToggle').addEventListener('change', (event) => {
         state.filterEnabled = event.target.checked;
         if (!state.filterEnabled) { stopFilter(); state.gross = state.raw; }
@@ -1148,22 +1391,22 @@
       });
       $('autoTareButton').addEventListener('click', () => {
         const tare = gross() - 1000;
-        if (tare >= 0) applyTare(tare, 'New spool registered. Tare set to ' + mass(tare) + ' g.');
+        if (tare >= 0) applyTare(tare, 'New spool registered. Tare set to ' + mass(tare) + ' g.', null, 'Tier 1 Auto-Tare');
       });
       $('presetSelect').addEventListener('change', (event) => { $('presetWeight').textContent = mass(Number(event.target.value)) + ' g'; });
       $('applyPreset').addEventListener('click', () => {
         const select = $('presetSelect');
         const tare = Number(select.value);
-        applyTare(tare, 'Brand preset applied: ' + mass(tare) + ' g tare.', select.selectedOptions[0].dataset.brand);
+        applyTare(tare, 'Brand preset applied: ' + mass(tare) + ' g tare.', select.selectedOptions[0].dataset.brand, 'Tier 2 Branded Lookup');
       });
       $('visualMode').addEventListener('click', () => selectEstimator('visual'));
       $('rulerMode').addEventListener('click', () => selectEstimator('ruler'));
       document.querySelectorAll('.visual-option').forEach((button) => button.addEventListener('click', () => {
-        applyTare(Number(button.dataset.tare), 'Visual estimate applied: ' + button.dataset.tare + ' g tare.', 'Local - ' + button.dataset.type);
+        applyTare(Number(button.dataset.tare), 'Visual estimate applied: ' + button.dataset.tare + ' g tare.', 'Local - ' + button.dataset.type, 'Tier 3 Visual Fallback');
       }));
       ['geoD', 'geoCore', 'geoW', 'geoDensity'].forEach((id) => $(id).addEventListener('input', renderGeometry));
       $('applyGeometry').addEventListener('click', () => {
-        if (calculatedTare !== null) applyTare(calculatedTare, 'Ruler estimate applied: ' + mass(calculatedTare) + ' g tare.');
+        if (calculatedTare !== null) applyTare(calculatedTare, 'Ruler estimate applied: ' + mass(calculatedTare) + ' g tare.', null, 'Tier 3 Geometric');
       });
 
       $('pricePerKg').value = state.price;
@@ -1172,11 +1415,17 @@
         renderVerdict();
         saveSoon();
       });
-      document.querySelectorAll('.quick-test').forEach((button) => button.addEventListener('click', () => {
+      document.querySelectorAll('.quick-test').forEach((button) => button.addEventListener('click', async () => {
         fileRequest++;
-        print = { weight: Number(button.dataset.print), label: button.dataset.label, source: 'DEMO TEST', quick: Number(button.dataset.print) };
+        const weight = Number(button.dataset.print);
+        print = { weight, label: button.dataset.label, source: 'DEMO TEST', quick: weight, backendVerdict: null };
         setFileFeedback(defaultFileMessage);
         renderVerdict();
+        const backendVerdict = await verifyWithBackend({ printWeightG: weight });
+        if (backendVerdict && print && print.quick === weight) {
+          print.backendVerdict = backendVerdict;
+          renderVerdict();
+        }
       }));
       $('gcodeFile').addEventListener('change', (event) => {
         const file = event.target.files[0];
@@ -1214,9 +1463,10 @@
         } else {
           Object.assign(state.active, { name, brand, material, color });
         }
-        $('geoDensity').value = densities[material].toFixed(2);
+        $('geoDensity').value = (densities[material] || 1.24).toFixed(2);
         $('spoolDialog').close();
         refresh(true);
+        persistSpoolToBackend(modalMode === 'add' ? 'Manual Inventory Entry' : 'Inventory Update');
         showToast(modalMode === 'add' ? name + ' added to your inventory.' : 'Spool details updated.');
       });
 
@@ -1294,14 +1544,71 @@
         showToast('Demo data reset.');
       });
 
-      $('geoDensity').value = densities[state.active.material].toFixed(2);
+      $('geoDensity').value = (densities[state.active.material] || 1.24).toFixed(2);
       $('storageNote').textContent = storageAvailable ? 'Inventory is saved locally in this browser.' : 'Inventory is available for this session only.';
       setMenu(false);
+      renderHardwareMode();
       refresh(true);
       const initialRoute = routeFromHash();
       const initialHash = '#/' + (initialRoute || 'dashboard');
       if (window.location.hash !== initialHash) history.replaceState(null, '', initialHash);
       showRoute(initialRoute || 'dashboard', false);
+
+      // === [HARDWARE HOOK: LIVE ESP32 TELEMETRY POLLING] ===
+      // Polls the FastAPI backend every 2000ms for ESP32 + HX711 load-cell telemetry
+      // and switches smoothly between LIVE_HARDWARE and SIMULATION_MODE.
+      async function pollTelemetry() {
+        const data = await apiRequest('/api/telemetry');
+        if (!data) {
+          hardwareMode = 'SIMULATION_MODE';
+          liveRemainingLengthM = null;
+          renderHardwareMode();
+          return;
+        }
+        const prevMode = hardwareMode;
+        hardwareMode = data.mode === 'LIVE_HARDWARE' ? 'LIVE_HARDWARE' : 'SIMULATION_MODE';
+        renderHardwareMode();
+
+        if (hardwareMode === 'LIVE_HARDWARE') {
+          stopFilter();
+          state.raw = Number(data.gross_weight_g);
+          state.gross = Number(data.gross_weight_g);
+          state.tare = Number(data.tare_weight_g);
+          liveRemainingLengthM = Number.isFinite(Number(data.remaining_length_m))
+            ? Number(data.remaining_length_m)
+            : null;
+          if (data.active_spool_id) {
+            const match = state.inventory.find((item) => item.id === data.active_spool_id);
+            if (match) {
+              state.active = {
+                id: match.id,
+                name: match.name,
+                brand: data.brand || match.brand,
+                material: data.material || match.material,
+                color: match.color,
+              };
+            } else {
+              state.active.id = data.active_spool_id;
+              if (data.brand) state.active.brand = data.brand;
+              if (data.material && Object.prototype.hasOwnProperty.call(densities, data.material)) {
+                state.active.material = data.material;
+              }
+            }
+          }
+          refresh(prevMode !== 'LIVE_HARDWARE');
+        } else {
+          liveRemainingLengthM = null;
+          if (prevMode === 'LIVE_HARDWARE') {
+            refresh(false);
+          } else {
+            updateStorageNote();
+          }
+        }
+      }
+
+      loadSpoolsFromBackend(false);
+      pollTelemetry();
+      setInterval(pollTelemetry, 2000);
     })();
   </script>
 </body>

@@ -1,0 +1,6 @@
+# Lightweight Python dependencies powering the Smart Spool Guardian FastAPI server and dashboard
+# (SQLite persistence uses Python's built-in sqlite3 module; no heavy ML/CV packages required)
+fastapi
+uvicorn[standard]
+pydantic
+python-multipart
